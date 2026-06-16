@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spelling Bee Registration Admin</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; margin: 40px; color: #333; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        h2 { color: #2c3e50; border-bottom: 2px solid #ecf0f1; padding-bottom: 10px; }
+        .form-group { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
+        input, select, button { padding: 10px; font-size: 16px; border-radius: 4px; border: 1px solid #ccc; }
+        input { flex: 2; min-width: 150px; }
+        select { flex: 1; min-width: 100px; }
+        button { background-color: #27ae60; color: white; border: none; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        button:hover { background-color: #219653; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #34495e; color: white; }
+        tr:hover { background-color: #f9f9f9; }
+        .badge { padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; background: #e8f5e9; color: #2e7d32; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Add New Participant</h2>
+    <form id="participantForm">
+        <div class="form-group">
+            <input type="text" id="firstName" placeholder="First Name" required>
+            <input type="text" id="lastName" placeholder="Last Name" required>
+            <select id="grade" required>
+                <option value="">Select Grade</option>
+                <script>
+                    for(let i=3; i<=10; i++) document.write(`<option value="${i}">Grade ${i}</option>`);
+                </script>
+            </select>
+            <button type="submit">Register Student</button>
+        </div>
+    </form>
+
+    <h2>Registered Roster</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Grade Layer</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="rosterTable">
+            </tbody>
+    </table>
+</div>
+
+<script>
+    const API_URL = 'http://localhost:5000/api/participants';
+
+    // Fetch and display active list
+    function loadRoster() {
+        fetch(API_URL)
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById('rosterTable');
+                tbody.innerHTML = ''; // Clear prior rows
+                data.forEach(student => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${student.id}</td>
+                            <td>${student.first_name}</td>
+                            <td>${student.last_name}</td>
+                            <td>Grade ${student.grade}</td>
+                            <td><span class="badge">${student.status}</span></td>
+                        </tr>
+                    `;
+                });
+            });
+    }
+
+    // Submit Action handling
+    document.getElementById('participantForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const payload = {
+            first_name: document.getElementById('firstName').value,
+            last_name: document.getElementById('lastName').value,
+            grade: document.getElementById('grade').value
+        };
+
+        fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(res => res.json())
+        .then(() => {
+            document.getElementById('participantForm').reset();
+            loadRoster(); // Refresh the list
+        });
+    });
+
+    // Load list on initial page presentation
+    loadRoster();
+</script>
+
+</body>
+</html>
